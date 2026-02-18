@@ -1,7 +1,7 @@
 
 import React, { useState, useCallback, useMemo } from 'react';
-import { auditSalesLog } from './services/geminiService';
-import { AuditStatus } from './types';
+import { auditSalesLog } from './services/geminiService.ts';
+import { AuditStatus } from './types.ts';
 import { 
   ClipboardCheck, 
   AlertCircle, 
