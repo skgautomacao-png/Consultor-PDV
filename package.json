@@ -1,23 +1,25 @@
+
 {
-  "name": "sk-g-sales-ops-auditor---mentora-dani-martins",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "name": "skg-sales-ops-auditor",
+  "version": "1.0.0",
+  "description": "SK-G Sales Ops Auditor - Mentora Dani Martins",
+  "main": "index.tsx",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "tailwindcss -i ./styles.css -o ./output.css --minify",
+    "dev": "tailwindcss -i ./styles.css -o ./output.css --watch"
   },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
   "dependencies": {
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
     "@google/genai": "^1.41.0",
-    "lucide-react": "^0.574.0"
+    "lucide-react": "^0.574.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
   },
   "devDependencies": {
-    "@types/node": "^22.14.0",
-    "@vitejs/plugin-react": "^5.0.0",
-    "typescript": "~5.8.2",
-    "vite": "^6.2.0"
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.3"
   }
 }
