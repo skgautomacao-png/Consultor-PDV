@@ -1,9 +1,6 @@
 
 import { GoogleGenAI } from "@google/genai";
 
-const API_KEY = process.env.API_KEY || "";
-const ai = new GoogleGenAI({ apiKey: API_KEY });
-
 const SYSTEM_INSTRUCTION = `
 Você é a Mentora Dani Martins, integrada ao SK-G Sales Ops. Sua missão é auditar processos de vendas B2B e erradicar a inércia no follow-up.
 
@@ -35,7 +32,10 @@ ESTRUTURA DE RESPOSTA OBRIGATÓRIA (Mantenha estes títulos):
 `;
 
 export async function auditSalesLog(logText: string): Promise<string> {
-  const model = ai.models.generateContent({
+  // Inicialização dinâmica para garantir que process.env.API_KEY seja lido corretamente no momento da execução
+  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+
+  const response = await ai.models.generateContent({
     model: "gemini-3-flash-preview",
     contents: logText,
     config: {
@@ -44,6 +44,5 @@ export async function auditSalesLog(logText: string): Promise<string> {
     },
   });
 
-  const response = await model;
   return response.text || "Erro ao gerar auditoria.";
 }
