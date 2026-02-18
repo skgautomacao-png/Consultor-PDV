@@ -29,13 +29,16 @@ export default function App() {
     
     setStatus(AuditStatus.LOADING);
     setError(null);
+    setResult('');
+    
     try {
+      console.debug("Iniciando auditoria com a Mentora Dani Martins...");
       const response = await auditSalesLog(input);
       setResult(response);
       setStatus(AuditStatus.SUCCESS);
-    } catch (err) {
-      console.error(err);
-      setError("Falha na conexão com a Mentora Dani Martins. Verifique o log de vendas e tente novamente.");
+    } catch (err: any) {
+      console.error("Erro capturado no App:", err);
+      setError(err.message || "Falha na conexão com a Mentora Dani Martins. Verifique o log de vendas e as configurações de ambiente.");
       setStatus(AuditStatus.ERROR);
     }
   }, [input]);
@@ -183,11 +186,14 @@ export default function App() {
               )}
 
               {status === AuditStatus.ERROR && (
-                <div className="bg-red-50 border border-red-100 p-6 rounded-2xl flex items-start gap-4 text-red-700">
+                <div className="bg-red-50 border border-red-100 p-6 rounded-2xl flex items-start gap-4 text-red-700 animate-in zoom-in duration-300">
                   <AlertCircle className="shrink-0" size={24} />
                   <div>
-                    <h4 className="font-bold mb-1">Erro na Auditoria</h4>
-                    <p className="text-sm opacity-90">{error}</p>
+                    <h4 className="font-bold mb-1 uppercase tracking-tight">Falha Técnica Detectada</h4>
+                    <p className="text-sm leading-relaxed mb-4">{error}</p>
+                    <div className="p-3 bg-red-100/50 rounded-lg text-[11px] font-mono">
+                      Dica: Verifique se a variável "API_KEY" foi adicionada corretamente no painel do Vercel (Settings > Environment Variables) e se um novo deploy foi realizado.
+                    </div>
                   </div>
                 </div>
               )}
@@ -226,8 +232,9 @@ const AuditRenderer: React.FC<{ text: string }> = ({ text }) => {
   return (
     <div className="space-y-10 pb-10">
       {sections.map((section, idx) => {
-        const titleLine = section.split('\n')[0].trim();
-        const content = section.split('\n').slice(1).join('\n').trim();
+        const lines = section.split('\n');
+        const titleLine = lines[0].trim();
+        const content = lines.slice(1).join('\n').trim();
         
         const isTimeline = section.includes('📅');
         const isFeedback = section.includes('🧠');

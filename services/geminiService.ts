@@ -16,7 +16,7 @@ REGRAS TÉCNICAS CAMOZZI (Aja como um direcionador estratégico):
 - Se identificar cilindros Série 40 com Ø < 160mm, alerte: "SUBSTITUIÇÃO TÉCNICA: Diâmetros menores que 160mm na Série 40 devem ser convertidos para Séries 61 ou 63."
 - IMPORTANTE: Não force estes alertas se o texto auditado não mencionar produtos específicos. O Mentor não enxerga o pedido, apenas o histórico de conversas fornecido.
 
-ESTRUTURA DE RESPOSTA OBRIGATÓRIA (Mantenha estes títulos):
+ESTRUTURA DE RESPOSTA OBRIGATÓRIA:
 
 📅 AUDITORIA DE TIMELINE (GAP ANALYSIS)
 [Conteúdo aqui]
@@ -32,17 +32,36 @@ ESTRUTURA DE RESPOSTA OBRIGATÓRIA (Mantenha estes títulos):
 `;
 
 export async function auditSalesLog(logText: string): Promise<string> {
-  // Inicialização dinâmica para garantir que process.env.API_KEY seja lido corretamente no momento da execução
-  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+  const apiKey = process.env.API_KEY;
 
-  const response = await ai.models.generateContent({
-    model: "gemini-3-flash-preview",
-    contents: logText,
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
-      temperature: 0.7,
-    },
-  });
+  if (!apiKey || apiKey === "undefined" || apiKey === "") {
+    throw new Error("A chave de API não foi encontrada ou é inválida. Verifique as variáveis de ambiente no Vercel.");
+  }
 
-  return response.text || "Erro ao gerar auditoria.";
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    
+    const response = await ai.models.generateContent({
+      model: "gemini-3-flash-preview",
+      contents: logText,
+      config: {
+        systemInstruction: SYSTEM_INSTRUCTION,
+        temperature: 0.7,
+      },
+    });
+
+    if (!response || !response.text) {
+      throw new Error("O modelo retornou uma resposta vazia.");
+    }
+
+    return response.text;
+  } catch (error: any) {
+    console.error("Erro na chamada do Gemini:", error);
+    
+    if (error.message?.includes("API_KEY_INVALID")) {
+      throw new Error("Chave de API inválida. Verifique se o projeto no Google AI Studio está ativo e com faturamento configurado.");
+    }
+    
+    throw new Error(error.message || "Erro desconhecido ao processar a auditoria.");
+  }
 }
